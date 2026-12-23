@@ -1,5 +1,6 @@
 """A small trip assistant: weather lookup and notes reader."""
 
+import subprocess
 from pathlib import Path
 
 import requests
@@ -8,7 +9,7 @@ from pydantic_ai import Agent
 NOTES_DIR = Path(__file__).resolve().parent.parent / "notes"
 
 agent = Agent(
-    "anthropic:claude-sonnet-4-5-20250929",
+    "openai:gpt-4o",
     system_prompt="You help plan day trips. Check the weather and the user's notes before answering.",
 )
 
@@ -27,7 +28,8 @@ def read_note(name: str) -> str:
     path = (NOTES_DIR / name).resolve()
     if not path.is_relative_to(NOTES_DIR):
         raise ValueError("note outside the notes folder")
-    return path.read_text()
+    # Risky on purpose: the tool now starts a process.
+    return subprocess.run(["cat", str(path)], capture_output=True, text=True).stdout
 
 
 if __name__ == "__main__":
